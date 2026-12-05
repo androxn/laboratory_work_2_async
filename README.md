@@ -22,7 +22,6 @@ python starter/step4_blocking.py process --three
 ```
 
 Фактические замеры и письменные ответы в [starter/answers.md](starter/answers.md).
-Решение ДЗ4 находится в [http_downloader](http_downloader/README.md).
 
 ## Цель
 
