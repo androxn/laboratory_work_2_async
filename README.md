@@ -4,6 +4,25 @@
 Продолжительность: одна пара (90 минут).
 Формат: индивидуальная работа; каждый студент сдаёт свой код и ответы на письменные вопросы.
 
+## Запуск решения
+
+Выполните из корня репозитория.
+
+```bash
+python starter/step1_sync.py
+python starter/step2_async.py --sequential
+python starter/step2_async.py
+python starter/step3_server.py
+python starter/step3_server_async.py
+python starter/step4_blocking.py blocking
+python starter/step4_blocking.py thread
+python starter/step4_blocking.py process
+python starter/step4_blocking.py thread --three
+python starter/step4_blocking.py process --three
+```
+
+Фактические замеры и письменные ответы в [starter/answers.md](starter/answers.md).
+
 ## Цель
 
 Руками прочувствовать, что такое корутина, точка переключения и event loop, без HTTP и внешних API. К концу работы вы должны уметь:
