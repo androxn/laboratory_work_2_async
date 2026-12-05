@@ -1,29 +1,4 @@
-"""Шаг 4 (дополнительный). Блокировка event loop.
-
-Ниже готовый асинхронный сервер из шага 3б. Но теперь клиент "bob"
-прислал не запрос в базу, а задачу на тяжёлые вычисления: функция
-heavy_compute. Она синхронная и работает 1-3 секунды в зависимости от машины.
-
-Задание 4а:
-  В handle_request для клиента "bob" вызовите heavy_compute()
-  вместо await asyncio.sleep(duration). Остальные клиенты по-прежнему
-  ждут через asyncio.sleep. Запустите.
-  Что произошло с остальными клиентами? Почему, ведь всё написано на async?
-
-Задание 4б:
-  Исправьте так, чтобы остальные клиенты не ждали bob. Два инструмента:
-    await asyncio.to_thread(heavy_compute)
-    await loop.run_in_executor(pool, heavy_compute)
-  где loop = asyncio.get_running_loop(), а pool — это ProcessPoolExecutor
-  из concurrent.futures, открытый через with в main.
-  Попробуйте оба. Порядок строк в выводе должен стать как в шаге 3б,
-  время bob зависит от машины.
-
-Задание 4в (если осталось время):
-  Сделайте тяжёлыми трёх клиентов: bob, dave и eve. Сравните общее время
-  для to_thread и для пула процессов. Почему оно отличается? Вспомните GIL.
-"""
-
+"""Тяжёлый запрос выполняется в цикле, потоке или процессе."""
 import argparse
 import asyncio
 from concurrent.futures import ProcessPoolExecutor

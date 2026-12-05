@@ -1,10 +1,7 @@
-"""Задание 2. Повторы и раздельный результат для каждого URL.
+"""Задание 2. При временной ошибке ждём 1 секунду, затем 2 и повторяем запрос.
 
-Сетевые ошибки, истечение таймаута и временные ответы сервера допускают
-ещё две попытки с паузами 1 и 2 секунды. gather сохраняет исключения отдельных
-корутин, поэтому отказ одного адреса оставляет результаты остальных.
-Измерение заняло 28,92 с. Успели загрузиться 20 изображений, а два
-проверочных адреса вернули HTTP 503 через прокси и таймаут чтения.
+За 28,92 с пришли 20 картинок. Два тестовых адреса попали в список ошибок
+с HTTP 503 через прокси и таймаутом чтения.
 """
 
 import asyncio
@@ -22,15 +19,16 @@ TIMEOUT = 5.0
 
 async def robust_fetch(client: httpx.AsyncClient, url: str) -> int:
     for attempt in range(1, ATTEMPTS + 1):
+        last_try = attempt == ATTEMPTS
         try:
             response = await client.get(url, timeout=TIMEOUT)
             response.raise_for_status()
             return response.status_code
         except httpx.HTTPStatusError as error:
-            if attempt == ATTEMPTS or error.response.status_code not in RETRYABLE_STATUSES:
+            if last_try or error.response.status_code not in RETRYABLE_STATUSES:
                 raise
         except httpx.RequestError:
-            if attempt == ATTEMPTS:
+            if last_try:
                 raise
         await asyncio.sleep(2 ** (attempt - 1))
 
@@ -48,13 +46,13 @@ async def robust_main(
 
     results = []
     errors = []
-    for url, outcome in zip(urls, outcomes, strict=True):
-        if isinstance(outcome, Exception):
-            errors.append((url, f"{type(outcome).__name__}: {outcome}"))
-        elif isinstance(outcome, BaseException):
-            raise outcome
-        else:
+    for url, outcome in zip(urls, outcomes):
+        if isinstance(outcome, int):
             results.append((url, outcome))
+        elif isinstance(outcome, Exception):
+            errors.append((url, f"{type(outcome).__name__}: {outcome}"))
+        else:
+            raise outcome
     return results, errors
 
 
